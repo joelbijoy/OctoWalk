@@ -2,8 +2,7 @@
 
 A multiplayer movement game built in Unity. Players join a shared world, walk, collect coins and complete a team step challenge together.
 
-**Demo video:** I have shared in the WhatsApp.
-**Downloads:** [Mac and Windows builds](https://github.com/joelbijoy/OctoWalk/releases/latest)
+**Downloads:** [Mac and Windows builds](https://github.com/joelbijoy/OctoWalk/releases/tag/v1.0) 
 
 ## Features
 - Up to 8 players in one session, with live movement
