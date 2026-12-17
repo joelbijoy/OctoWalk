@@ -1,4 +1,4 @@
-// Networking and game rules. Plain C# with no Unity code, so it can be tested on its own.
+
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -26,7 +26,7 @@ namespace OctoWalk
         {
             try
             {
-                // Picks the network card in use. No data is sent.
+                
                 using (var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp))
                 {
                     socket.Connect("10.255.255.255", 1);
@@ -36,7 +36,7 @@ namespace OctoWalk
             catch (SocketException) { return "not found"; }
         }
 
-        // Names travel inside our text messages, so separators are not allowed.
+        
         public static string CleanName(string n)
         {
             var clean = new string((n ?? "").Where(c => char.IsLetterOrDigit(c) || c == ' ').ToArray()).Trim();
@@ -58,7 +58,7 @@ namespace OctoWalk
         public readonly List<float[]> Coins = new List<float[]>();
         public readonly List<PlayerState> Players = new List<PlayerState>();
 
-        // Format: S|teamSteps|x,y;x,y|name,color,x,y,steps,points,online;...
+        
         public static WorldState Parse(string line)
         {
             var part = line.Split('|');
@@ -81,7 +81,7 @@ namespace OctoWalk
         }
     }
 
-    // One TCP connection that sends and receives text lines without blocking the game.
+    
     public class Link
     {
         readonly TcpClient tcp;
@@ -127,7 +127,7 @@ namespace OctoWalk
         {
             new Thread(() =>
             {
-                try { work(); } catch (Exception) { /* a broken connection ends the thread */ }
+                try { work(); } catch (Exception) {  }
                 Close();
             }) { IsBackground = true }.Start();
         }
@@ -144,12 +144,12 @@ namespace OctoWalk
             if (Closed) return;
             Closed = true;
             outbox.CompleteAdding();
-            // Give queued messages a moment to leave, then free the socket.
+            
             new Timer(_ => tcp.Close(), null, 200, Timeout.Infinite);
         }
     }
 
-    // The server owns all shared state. Clients only send what keys they are pressing.
+   
     public class Server
     {
         class Session
@@ -157,7 +157,7 @@ namespace OctoWalk
             public Link Link;
             public string Name;
             public float Dx, Dy;
-            public bool Watching; // left the game, still sees the leaderboard
+            public bool Watching; 
         }
 
         TcpListener listener;
@@ -242,9 +242,9 @@ namespace OctoWalk
                         s.Dx = Math.Max(-1, Math.Min(1, Rules.P(part[1])));
                         s.Dy = Math.Max(-1, Math.Min(1, Rules.P(part[2])));
                     }
-                    else if (part[0] == "S") AddSteps(players[s.Name], 10); // simulated steps
+                    else if (part[0] == "S") AddSteps(players[s.Name], 10); 
                 }
-                catch (Exception) { s.Link.Close(); } // bad message
+                catch (Exception) { s.Link.Close(); } 
             }
         }
 
@@ -262,7 +262,7 @@ namespace OctoWalk
                 s.Link.Close();
                 return;
             }
-            // A returning name gets its old position, steps and points back.
+           
             if (!players.TryGetValue(name, out var player))
             {
                 player = new PlayerState { Name = name, Color = players.Count % Rules.MaxPlayers, X = 200 + players.Count % 8 * 140, Y = Rules.Height / 2 };
@@ -330,7 +330,7 @@ namespace OctoWalk
         }
     }
 
-    // Connects to a server and reconnects by itself if the connection drops.
+   
     public class Client
     {
         Link link;
@@ -344,7 +344,7 @@ namespace OctoWalk
         public bool Active { get; private set; }
         public bool Watching { get; private set; }
 
-        // Stop playing but keep receiving live updates.
+       
         public void Watch()
         {
             Watching = true;
@@ -381,7 +381,7 @@ namespace OctoWalk
         public void SendInput(float dx, float dy) => link?.Send("I|" + Rules.F(dx) + "|" + Rules.F(dy));
         public void SendSimulatedSteps() => link?.Send("S");
 
-        // Call this every frame.
+        
         public void Update()
         {
             var ready = pending;
@@ -406,7 +406,7 @@ namespace OctoWalk
                     else if (line.StartsWith("E|"))
                     {
                         var message = line.Substring(2);
-                        // After a silent drop the server may still think we are online: keep retrying.
+                       
                         if (World == null) { Leave(); Error = message; return; }
                         Error = message;
                     }
