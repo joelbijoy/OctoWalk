@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace OctoWalk
 {
-    // Small helpers that create shapes, text, buttons and input fields in code.
+    
     public static class Draw
     {
         static Sprite circle, rounded;
@@ -93,7 +93,7 @@ namespace OctoWalk
             button.targetGraphic = image;
             button.onClick.AddListener(() =>
             {
-                EventSystem.current.SetSelectedGameObject(null); // so Space does not press it again
+                EventSystem.current.SetSelectedGameObject(null); 
                 onClick();
             });
             Label(image.transform, value, 0, 0, w, h, 28, Color.white);
