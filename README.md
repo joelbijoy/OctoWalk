@@ -1,48 +1,63 @@
 # OctoWalk
 
-A small shared world: players walk, collect coins and push a team step goal together.
+A multiplayer movement game built in Unity. Players join a shared world, walk, collect coins and complete a team step challenge together.
 
-## Setup (Unity 2023.2.22f1)
-1. Create a new "2D (Built-In Render Pipeline)" project.
-2. Copy `Assets/OctoWalk` into the project's `Assets` folder. No scene setup is needed.
-3. Install the Input System package (Window > Package Manager) and restart when asked.
-4. Project Settings > Player: Run In Background = on, Fullscreen Mode = Windowed.
+**Demo video:** PASTE-VIDEO-LINK  
+**Downloads:** [Mac and Windows builds](https://github.com/joelbijoy/OctoWalk/releases/latest)
 
-## Run two clients
-1. File > Build Settings > Add Open Scenes > Build (macOS or Windows).
-2. Open the build, type a name, click **Host a game**.
-3. Press Play in the editor (or open the build again), type a different name, click **Join game**.
-4. For a second computer on the same network, enter the host's IPv4 address. Allow the app through the firewall.
+## Features
+- Up to 8 players in one session, with live movement
+- Online and offline status, and rejoin with progress restored
+- Live step tracking, leaderboard and team goal
+- Coins to collect, and a live leaderboard after leaving
+
+## Play (two or more clients)
+1. Unzip the build. Use one computer, or several on the same Wi-Fi.
+2. **Host:** enter a name and click **Host a game**.
+3. **Others:** enter a different name, type the address shown at the bottom of the host's screen, and click **Join a game**.
+
+On one computer, keep the address `127.0.0.1`. On Mac, open a second copy with `open -n OctoWalk.app`.  
+If blocked: on Mac, allow the app in System Settings > Privacy & Security. On Windows, click More info > Run anyway. Allow network access if asked.
 
 ## Controls
-WASD / arrows: move. Space: add 10 simulated steps. Leave game: go offline and watch the live leaderboard, then rejoin or exit. If the host exits to the menu (End session), the session ends.
+| Action | Control |
+|---|---|
+| Move | WASD or arrow keys |
+| Add 10 simulated steps | Space or the Walk button |
+| Watch the leaderboard | Leave game |
+| Close the session (host) | Leave game, then End session |
+
+## Run from source
+1. Clone this repository and open the folder in Unity **2023.2.22f1**.
+2. Open `Assets/Scenes/SampleScene` and press **Play**. The UI is created by script.
 
 ## Architecture
-- **Server (inside the host app), authoritative:** positions, speed, map limits, steps, coins, points, team goal, online status.
-- **Clients:** send their name, pressed direction and the simulated step key; draw the server's state.
-- **Sync:** TCP, one text message per line. The server sends a full snapshot 20 times a second; clients smooth the movement.
-- **Disconnect:** a closed socket or 5 seconds of silence marks the player offline. Clients retry every 2 seconds.
+- **Server (inside the host app), authoritative:** positions, speed, map limits, steps, coins, points, team goal and online status.
+- **Clients:** send name, movement direction and simulated steps, then draw the server's state.
+- **Sync:** TCP on port 7777, one text message per line. The server sends a full snapshot 20 times a second, and clients smooth movement.
+- **Disconnect:** a closed connection or 5 seconds of silence marks a player offline. Clients retry every 2 seconds.
 - **Rejoin:** the same name restores position, steps and points.
-- **Files:** `Net.cs` (networking and rules, no Unity code), `GameView.cs` (menu, world, input), `Draw.cs` (UI helpers).
+
+| File | Purpose |
+|---|---|
+| `Assets/OctoWalk/Net.cs` | Server, client and game rules (no Unity code) |
+| `Assets/OctoWalk/GameView.cs` | Menu, world, HUD and input |
+| `Assets/OctoWalk/Draw.cs` | UI helpers |
 
 ## Scoring
-Coin: 10 points. Team reaches 2,000 steps: 100 points to each online player.
-Steps come from walking in the world (one per 20 units) or the Space key. **All steps are simulated.**
+A coin gives 10 points. When the team reaches 2,000 steps, each online player gets 100 points. One step is counted per 20 units walked. **All steps are simulated.**
 
 ## Testing
-`Tests/NetworkTest.cs` checks join, sync, duplicate names, disconnect, rejoin and reconnect. From this folder, with Mono:
-`mcs -out:test.exe Assets/OctoWalk/Net.cs Tests/NetworkTest.cs && mono test.exe`
+- Played on Mac and Windows together on the same Wi-Fi.
+- `Tests/NetworkTest.cs` covers joining, sync, duplicate names, disconnect, rejoin and reconnect. With Mono installed:
+
+```bash
+mcs -out:test.exe Assets/OctoWalk/Net.cs Tests/NetworkTest.cs && mono test.exe
+```
 
 ## Limitations
-- Names identify players. There are no passwords, so anyone can take an offline player's name.
-- No encryption; meant for a trusted local network, not the public internet.
-- Progress lasts only while the host is running. If the host closes, the session resets.
-- Full snapshots suit up to 8 players. No client-side prediction, so high latency would feel slow.
+- Names identify players. There are no passwords.
+- No encryption; intended for a trusted local network.
+- Progress is lost when the session ends.
+- No client-side prediction, so high latency would feel slow.
 - No real phone step sensor.
-
-
-Tested: Mac and Windows together on the same Wi-Fi.
-
-
-## Tested
-Mac and Windows together on the same Wi-Fi.
