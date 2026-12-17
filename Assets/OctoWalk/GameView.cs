@@ -12,7 +12,7 @@ using static OctoWalk.Draw;
 
 namespace OctoWalk
 {
-    // Menu, world and HUD. It only draws what the server says and sends the player's keys.
+    
     public class GameView : MonoBehaviour
     {
         class Avatar
@@ -71,7 +71,7 @@ namespace OctoWalk
 
         void Start()
         {
-            Application.runInBackground = true; // both windows must keep updating
+            Application.runInBackground = true; 
             Application.targetFrameRate = 60;
             if (!Application.isEditor) Screen.SetResolution(1280, 720, false);
 
@@ -111,7 +111,7 @@ namespace OctoWalk
             Round(root, -240, -56, Rules.Width + 24, Rules.Height + 24, Hex("6FAF62"));
             map = Round(root, -240, -48, Rules.Width, Rules.Height, Hex("A9DB8E")).rectTransform;
 
-            var random = new System.Random(7); // fixed seed: every client sees the same scenery
+            var random = new System.Random(7); 
             for (int i = 0; i < 90; i++)
                 Disc(map, random.Next(-670, 670), random.Next(-420, 420), 16, 10, Hex("8FC977"));
 
@@ -338,7 +338,7 @@ namespace OctoWalk
             if (client.Watching) move = Vector2.zero;
             else if (simulate) client.SendSimulatedSteps();
             sendTimer += Time.unscaledDeltaTime;
-            if (sendTimer < .05f) return; // also works as the "I am still here" message
+            if (sendTimer < .05f) return; 
             sendTimer = 0;
             client.SendInput(move.x, move.y);
         }
@@ -377,14 +377,14 @@ namespace OctoWalk
 
                 var from = a.Root.anchoredPosition;
                 a.Root.anchoredPosition = Vector2.Lerp(from, target, 1 - Mathf.Exp(-18 * Time.unscaledDeltaTime));
-                // Waddle while walking.
+                
                 bool walking = Vector2.Distance(from, target) > 4;
                 a.Bird.localRotation = Quaternion.Euler(0, 0, walking ? Mathf.Sin(Time.time * 14) * 9 : 0);
                 a.Group.alpha = p.Online ? 1 : .35f;
                 a.Name.text = p.Name + (me ? " (you)" : "") + (p.Online ? "" : " - offline");
             }
 
-            // Characters lower on the map are drawn in front.
+           
             foreach (var a in avatars.Values.OrderByDescending(v => v.Root.anchoredPosition.y)) a.Root.SetAsLastSibling();
         }
 
